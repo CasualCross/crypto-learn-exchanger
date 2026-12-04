@@ -4,7 +4,7 @@ pragma solidity ^0.8.20;
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
-/// @title TestERC20 — simple mintable ERC20 token for local tests and Sepolia testnet deployment
+/// @title TestERC20 — simple mintable ERC20 token for local tests
 contract TestERC20 is ERC20, Ownable {
     /// @notice Deploys the token and mints an initial supply to the deployer.
     /// @param name_ Token display name.

@@ -31,31 +31,10 @@ Integer division rounds $\Delta y$ **down** in favor of the pool, ensuring the i
 - **No Rebasing Tokens**: Tokens whose balances change automatically over time (`rebase`) are not supported because internal reserves will drift from actual balances unless `sync()`/`skim()` are called externally.
 - **No MEV / Sandwich Protection Beyond Slippage Limits**: Like Uniswap V2, traders must set tight `minAmountOut` bounds (or submit via private RPCs) to limit sandwich attacks.
 
-## Quickstart (Local)
+## Quickstart
 
 ```bash
 npm install
 npx hardhat build
 npx hardhat test
 ```
-
-## Deploy & Verify on Sepolia
-
-1. Configure your encrypted Hardhat keystore secrets:
-   ```bash
-   npx hardhat keystore set SEPOLIA_RPC_URL
-   npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-   npx hardhat keystore set ETHERSCAN_API_KEY
-   ```
-2. Compile with the production build profile:
-   ```bash
-   npx hardhat build --build-profile production
-   ```
-3. Deploy `TestERC20` (`MiniUSD`, `MiniETH`) and `MiniAMM` to Sepolia and verify automatically on Etherscan:
-   ```bash
-   npx hardhat ignition deploy --network sepolia --build-profile production --verify ignition/modules/MiniAMM.ts
-   ```
-4. If you need to verify `MiniAMM` manually afterward:
-   ```bash
-   npx hardhat verify --network sepolia --build-profile production <MINIAMM_ADDRESS> <TOKEN_A_ADDRESS> <TOKEN_B_ADDRESS>
-   ```

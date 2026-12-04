@@ -5,8 +5,7 @@
   "main": "index.js",
   "scripts": {
     "build": "hardhat build",
-    "test": "hardhat test",
-    "deploy:sepolia": "hardhat ignition deploy --network sepolia --build-profile production --verify ignition/modules/MiniAMM.ts"
+    "test": "hardhat test"
   },
   "keywords": [],
   "author": "",
