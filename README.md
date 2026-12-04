@@ -37,4 +37,5 @@ Integer division rounds $\Delta y$ **down** in favor of the pool, ensuring the i
 npm install
 npx hardhat build
 npx hardhat test
+npx hardhat test --gas-stats
 ```
