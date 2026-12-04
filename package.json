@@ -4,15 +4,22 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "hardhat build",
+    "test": "hardhat test",
+    "deploy:sepolia": "hardhat ignition deploy --network sepolia --build-profile production --verify ignition/modules/MiniAMM.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
     "@types/node": "^22.20.7",
     "hardhat": "^3.24.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "viem": "^2.58.8"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.6.1"
   }
 }
