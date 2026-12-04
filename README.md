@@ -1,15 +1,6 @@
 # MiniAMM — Constant-Product Decentralized Exchange
 
-A minimal Uniswap V2–style Automated Market Maker (AMM) for a single ERC-20 token pair, built with Solidity `^0.8.20`, OpenZeppelin Contracts v5, and Hardhat 3 + Viem.
-
-The pool contract (`MiniAMM`) itself is an ERC-20 LP token (`MiniAMM LP` / `MLP`) representing proportional ownership of the pool's reserves.
-
-## How It Differs from Uniswap V2
-
-- **Single Pool Only**: Uniswap V2 splits liquidity across a `Factory`, `Router`, and per-pair `Pair` contracts. `MiniAMM` is a single self-contained pool for one immutable `(tokenA, tokenB)` pair.
-- **No Flash Swaps**: `swap` only supports standard input-first swaps (`tokenIn -> tokenOut`) rather than optimistic transfers with arbitrary callee callbacks.
-- **No Price Oracle**: Uniswap V2 tracks cumulative prices (`price0CumulativeLast`, `price1CumulativeLast`) for TWAP oracles; `MiniAMM` omits oracle accumulators to keep the core AMM concise.
-- **Direct Caller Pull**: Since there is no separate router, users `approve` `MiniAMM` directly and call `addLiquidity`, `removeLiquidity`, or `swap`.
+A minimal Uniswap V2–style Automated Market Maker (AMM)
 
 ## Derivation of `getAmountOut` from $x \cdot y = k$
 
