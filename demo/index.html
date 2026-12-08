@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniAMM — Live MetaMask DEX Demo</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131a2e;
+      --card-2: #1a233d;
+      --border: #283457;
+      --text: #e6ecff;
+      --muted: #93a1c8;
+      --accent: #5b8cff;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    input, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+    input { width: 100%; }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #052e16; }
+    .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #1c1000; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+
+    .banner {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid var(--amber);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .contracts-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .addr-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+    .addr-pill span {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .addr-pill code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+      color: #b8cbff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .badge.off {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    .stat-list {
+      display: grid;
+      gap: 8px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--card-2);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .stat-label { color: var(--muted); }
+    .stat-val {
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--card-2);
+      color: var(--muted);
+    }
+    .tab-btn.active-buy {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .tab-btn.active-sell {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .quick-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .quote-box {
+      background: var(--card-2);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 0.88rem;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .btn-row > button { flex: 1; }
+
+    .log-list {
+      max-height: 320px;
+      overflow-y: auto;
+      display: grid;
+      gap: 8px;
+    }
+    .log-item {
+      background: var(--card-2);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    .log-item.swap { border-left-color: var(--green); }
+    .log-item.liquidity { border-left-color: var(--purple); }
+    .log-item.deploy { border-left-color: var(--accent); }
+    .log-item.error { border-left-color: var(--red); background: rgba(239, 68, 68, 0.12); }
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .log-time { color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+    .log-details {
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+      font-size: 0.77rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>MiniAMM — Live MetaMask DEX Demo</h1>
+        <div class="subtitle">Auto-deployed to your local Hardhat node (x · y = k, 0.3% swap fee)</div>
+      </div>
+      <div class="toolbar">
+        <button id="connectBtn" class="btn-green btn-sm" onclick="connectMetaMask()">Connect MetaMask</button>
+        <button class="btn-sm" onclick="faucet()">Faucet (+10k TKA/TKB)</button>
+        <button class="btn-primary btn-sm" onclick="resetPool(true)">Redeploy (Seeded)</button>
+        <button class="btn-amber btn-sm" onclick="resetPool(false)">Redeploy (Empty)</button>
+      </div>
+    </header>
+
+    <div id="networkBanner" class="banner">
+      <span id="networkMsg">MetaMask is not on Hardhat Localhost (Chain ID 31337).</span>
+      <button class="btn-amber btn-sm" onclick="switchToHardhat()">Switch to Hardhat (31337)</button>
+    </div>
+
+    <div class="contracts-bar">
+      <div class="addr-pill">
+        <span>MiniAMM Pool</span>
+        <code id="addrAmm">-</code>
+      </div>
+      <div class="addr-pill">
+        <span>Token A (TKA)</span>
+        <code id="addrA">-</code>
+      </div>
+      <div class="addr-pill">
+        <span>Token B (TKB)</span>
+        <code id="addrB">-</code>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Wallet Balances -->
+      <div class="card">
+        <h2>
+          My MetaMask Wallet
+          <span id="connBadge" class="badge off">Not Connected</span>
+        </h2>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="stat-label">Connected Address</span>
+            <span class="stat-val" id="myAddr" style="font-size:0.75rem">Not connected</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Token A (TKA)</span>
+            <span class="stat-val" id="balA">0 TKA</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Token B (TKB)</span>
+            <span class="stat-val" id="balB">0 TKB</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">My LP Shares (MLP)</span>
+            <span class="stat-val" id="balLP">0 MLP (0.00%)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pool Reserves -->
+      <div class="card">
+        <h2>Pool Reserves & Invariant</h2>
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="stat-label">reserveA (TKA)</span>
+            <span class="stat-val" id="resA">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">reserveB (TKB)</span>
+            <span class="stat-val" id="resB">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Invariant k = x · y</span>
+            <span class="stat-val" id="poolK">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Spot Price</span>
+            <span class="stat-val" id="spotPrice">-</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Locked at 0x...dEaD</span>
+            <span class="stat-val" id="deadLock">0 wei</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Buy / Sell (Swap) -->
+      <div class="card">
+        <h2>Buy / Sell Tokens (Swap)</h2>
+        <div class="tabs">
+          <button id="tabBuy" class="tab-btn active-buy" onclick="setDirection('AtoB')">Buy TKB (Spend TKA)</button>
+          <button id="tabSell" class="tab-btn" onclick="setDirection('BtoA')">Sell TKB (Get TKA)</button>
+        </div>
+
+        <div class="field">
+          <label id="swapInLabel">Amount of TKA to spend</label>
+          <input id="swapAmount" type="number" min="0" step="any" value="1000" oninput="updateQuote()" />
+          <div class="quick-row">
+            <button class="btn-sm" onclick="setSwapAmount(100)">100</button>
+            <button class="btn-sm" onclick="setSwapAmount(500)">500</button>
+            <button class="btn-sm" onclick="setSwapAmount(1000)">1,000</button>
+            <button class="btn-sm" onclick="setSwapAmount(2500)">2,500</button>
+          </div>
+        </div>
+
+        <div class="quote-box">
+          <div>Estimated Output (after 0.3% fee): <strong id="quoteOut">-</strong></div>
+        </div>
+
+        <div class="field">
+          <label>Min Amount Out (Slippage Guard)</label>
+          <input id="minOut" type="number" min="0" step="any" value="0" />
+        </div>
+
+        <div class="btn-row">
+          <button id="swapBtn" class="btn-green" onclick="executeSwap(false)">Buy TKB</button>
+          <button class="btn-red" onclick="executeSwap(true)">Test Slippage Revert</button>
+        </div>
+      </div>
+
+      <!-- Liquidity -->
+      <div class="card">
+        <h2>Liquidity Pool (LP)</h2>
+        <div class="field">
+          <label>Add Token A (TKA)</label>
+          <input id="liqA" type="number" min="0" step="any" value="1000" />
+        </div>
+        <div class="field">
+          <label>Add Token B (TKB)</label>
+          <input id="liqB" type="number" min="0" step="any" value="1000" />
+        </div>
+        <button class="btn-primary" style="width:100%;margin-bottom:14px;" onclick="addLiquidity()">
+          Add Liquidity
+        </button>
+
+        <div class="field">
+          <label>Remove LP Shares (MLP)</label>
+          <input id="remShares" type="number" min="0" step="any" value="1000" />
+          <div class="quick-row">
+            <button class="btn-sm" onclick="setSharePct(0.25)">25%</button>
+            <button class="btn-sm" onclick="setSharePct(0.5)">50%</button>
+            <button class="btn-sm" onclick="setSharePct(1)">100%</button>
+          </div>
+        </div>
+        <button class="btn-amber" style="width:100%;" onclick="removeLiquidity()">
+          Remove Liquidity
+        </button>
+      </div>
+    </div>
+
+    <!-- Transaction Log -->
+    <div class="card">
+      <h2>Transaction & Event Log</h2>
+      <div id="logList" class="log-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const HARDHAT_CHAIN_HEX = "0x7a69"; // 31337
+    let connectedAddress = null;
+    let direction = "AtoB";
+    let currentLPBalance = 0;
+    let currentAllowances = { tokenA: 0, tokenB: 0 };
+
+    function fmt(val) {
+      const n = Number(val);
+      if (Number.isNaN(n)) return val;
+      return n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+    }
+
+    function setDirection(dir) {
+      direction = dir;
+      const tabBuy = document.getElementById("tabBuy");
+      const tabSell = document.getElementById("tabSell");
+      const label = document.getElementById("swapInLabel");
+      const btn = document.getElementById("swapBtn");
+
+      if (dir === "AtoB") {
+        tabBuy.className = "tab-btn active-buy";
+        tabSell.className = "tab-btn";
+        label.textContent = "Amount of TKA to spend";
+        btn.textContent = "Buy TKB";
+        btn.className = "btn-green";
+      } else {
+        tabBuy.className = "tab-btn";
+        tabSell.className = "tab-btn active-sell";
+        label.textContent = "Amount of TKB to sell";
+        btn.textContent = "Sell TKB";
+        btn.className = "btn-red";
+      }
+      updateQuote();
+    }
+
+    function setSwapAmount(v) {
+      document.getElementById("swapAmount").value = v;
+      updateQuote();
+    }
+
+    function setSharePct(pct) {
+      const val = currentLPBalance * pct;
+      document.getElementById("remShares").value = val.toFixed(6).replace(/\.?0+$/, "");
+    }
+
+    async function checkNetwork() {
+      if (!window.ethereum) return;
+      const chainId = await window.ethereum.request({ method: "eth_chainId" });
+      const banner = document.getElementById("networkBanner");
+      banner.style.display = chainId.toLowerCase() === HARDHAT_CHAIN_HEX ? "none" : "flex";
+    }
+
+    async function switchToHardhat() {
+      if (!window.ethereum) return;
+      try {
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: HARDHAT_CHAIN_HEX }],
+        });
+      } catch (err) {
+        if (err.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [
+              {
+                chainId: HARDHAT_CHAIN_HEX,
+                chainName: "Hardhat Localhost",
+                rpcUrls: ["http://127.0.0.1:8545"],
+                nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
+              },
+            ],
+          });
+        }
+      }
+      await checkNetwork();
+    }
+
+    async function connectMetaMask() {
+      if (!window.ethereum) {
+        await postLog("error", "MetaMask Not Found", "Please install MetaMask in your browser.");
+        return;
+      }
+      try {
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        connectedAddress = accounts[0] ?? null;
+        await checkNetwork();
+        await refreshState();
+      } catch (err) {
+        await postLog("error", "MetaMask Connection Rejected", err.message || String(err));
+      }
+    }
+
+    function renderState(data) {
+      document.getElementById("addrAmm").textContent = data.contracts.amm;
+      document.getElementById("addrA").textContent = data.contracts.tokenA;
+      document.getElementById("addrB").textContent = data.contracts.tokenB;
+
+      const badge = document.getElementById("connBadge");
+      const btn = document.getElementById("connectBtn");
+      if (data.connectedAddress) {
+        badge.textContent = "Connected";
+        badge.className = "badge";
+        btn.textContent =
+          data.connectedAddress.slice(0, 6) + "..." + data.connectedAddress.slice(-4);
+        document.getElementById("myAddr").textContent = data.connectedAddress;
+      } else {
+        badge.textContent = "Not Connected";
+        badge.className = "badge off";
+        btn.textContent = "Connect MetaMask";
+        document.getElementById("myAddr").textContent = "Not connected";
+      }
+
+      document.getElementById("balA").textContent = `${fmt(data.balances.tokenA)} TKA`;
+      document.getElementById("balB").textContent = `${fmt(data.balances.tokenB)} TKB`;
+      const lpNum = Number(data.balances.lpShares);
+      const lpLabel = lpNum > 0
+        ? `${fmt(data.balances.lpShares)} MLP (${data.balances.lpPercent}%)`
+        : "0 MLP (0%)";
+      document.getElementById("balLP").textContent = lpLabel;
+
+      currentLPBalance = lpNum;
+      currentAllowances = {
+        tokenA: Number(data.allowances.tokenA),
+        tokenB: Number(data.allowances.tokenB),
+      };
+
+      document.getElementById("resA").textContent = `${fmt(data.pool.reserveA)} TKA`;
+      document.getElementById("resB").textContent = `${fmt(data.pool.reserveB)} TKB`;
+      document.getElementById("poolK").textContent = data.pool.k;
+      document.getElementById("spotPrice").textContent = `1 TKA = ${data.pool.priceAinB} TKB`;
+      document.getElementById("deadLock").textContent = `${data.pool.deadLockedWei} wei`;
+
+      renderLogs(data.logs);
+      updateQuote();
+    }
+
+    function renderLogs(logs) {
+      const el = document.getElementById("logList");
+      el.innerHTML = logs
+        .map(
+          (l) => `
+          <div class="log-item ${l.type}">
+            <div class="log-head">
+              <span>${l.title}</span>
+              <span class="log-time">${l.time}</span>
+            </div>
+            <div class="log-details">${l.details}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    async function refreshState() {
+      const qs = connectedAddress ? `?address=${encodeURIComponent(connectedAddress)}` : "";
+      const res = await fetch(`/api/state${qs}`);
+      const data = await res.json();
+      renderState(data);
+    }
+
+    async function updateQuote() {
+      const amount = document.getElementById("swapAmount").value || "0";
+      const res = await fetch(`/api/quote?direction=${direction}&amount=${encodeURIComponent(amount)}`);
+      const data = await res.json();
+      const outSym = direction === "AtoB" ? "TKB" : "TKA";
+      if (data.emptyPool) {
+        document.getElementById("quoteOut").textContent = "Pool is empty (add liquidity first)";
+      } else {
+        document.getElementById("quoteOut").textContent = `${fmt(data.amountOut)} ${outSym}`;
+      }
+    }
+
+    async function postLog(type, title, details) {
+      const res = await fetch("/api/log", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type, title, details }),
+      });
+      const data = await res.json();
+      if (data.logs) renderLogs(data.logs);
+    }
+
+    async function waitForReceipt(txHash) {
+      for (let i = 0; i < 40; i++) {
+        const receipt = await window.ethereum.request({
+          method: "eth_getTransactionReceipt",
+          params: [txHash],
+        });
+        if (receipt) return receipt;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      throw new Error("Timed out waiting for transaction receipt");
+    }
+
+    async function sendViaMetaMask(endpoint, body, logType, logTitle) {
+      if (!connectedAddress) {
+        await connectMetaMask();
+        if (!connectedAddress) return null;
+      }
+
+      const txRes = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const txParams = await txRes.json();
+      if (!txRes.ok) {
+        await postLog("error", "Request Failed", txParams.error || "Unknown error");
+        return null;
+      }
+
+      try {
+        const txHash = await window.ethereum.request({
+          method: "eth_sendTransaction",
+          params: [{ from: connectedAddress, to: txParams.to, data: txParams.data }],
+        });
+        const receipt = await waitForReceipt(txHash);
+        if (receipt.status === "0x0") {
+          await postLog("error", `${logTitle} Reverted`, `tx: ${txHash}`);
+        } else {
+          await postLog(logType, logTitle, `Account: ${connectedAddress} | tx: ${txHash}`);
+        }
+        await refreshState();
+        return receipt;
+      } catch (err) {
+        await postLog("error", `${logTitle} Failed`, err.message || String(err));
+        return null;
+      }
+    }
+
+    async function ensureApproval(tokenKey, neededAmount) {
+      const current = tokenKey === "A" ? currentAllowances.tokenA : currentAllowances.tokenB;
+      if (current >= Number(neededAmount)) return true;
+      const receipt = await sendViaMetaMask(
+        "/api/tx/approve",
+        { token: tokenKey, amount: "1000000" },
+        "info",
+        `Approved Token ${tokenKey} for MiniAMM`
+      );
+      return Boolean(receipt && receipt.status !== "0x0");
+    }
+
+    async function executeSwap(forceRevert) {
+      const amountIn = document.getElementById("swapAmount").value;
+      const tokenKey = direction === "AtoB" ? "A" : "B";
+      const ok = await ensureApproval(tokenKey, amountIn);
+      if (!ok) return;
+
+      const minAmountOut = forceRevert
+        ? "999999999"
+        : document.getElementById("minOut").value || "0";
+      const label =
+        direction === "AtoB"
+          ? `Swap ${amountIn} TKA → TKB`
+          : `Swap ${amountIn} TKB → TKA`;
+
+      await sendViaMetaMask(
+        "/api/tx/swap",
+        { direction, amountIn, minAmountOut, to: connectedAddress },
+        "swap",
+        label
+      );
+    }
+
+    async function addLiquidity() {
+      const amountA = document.getElementById("liqA").value;
+      const amountB = document.getElementById("liqB").value;
+      if (!(await ensureApproval("A", amountA))) return;
+      if (!(await ensureApproval("B", amountB))) return;
+
+      await sendViaMetaMask(
+        "/api/tx/add-liquidity",
+        { amountA, amountB, minShares: "0" },
+        "liquidity",
+        `Add Liquidity (${amountA} TKA + ${amountB} TKB)`
+      );
+    }
+
+    async function removeLiquidity() {
+      const shares = document.getElementById("remShares").value;
+      await sendViaMetaMask(
+        "/api/tx/remove-liquidity",
+        { shares, minAmountA: "0", minAmountB: "0" },
+        "liquidity",
+        `Remove ${shares} MLP Shares`
+      );
+    }
+
+    async function faucet() {
+      if (!connectedAddress) {
+        await connectMetaMask();
+        if (!connectedAddress) return;
+      }
+      const res = await fetch("/api/faucet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: connectedAddress }),
+      });
+      const data = await res.json();
+      if (res.ok) renderState(data);
+    }
+
+    async function resetPool(seed) {
+      const res = await fetch("/api/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ seed, address: connectedAddress }),
+      });
+      const data = await res.json();
+      if (res.ok) renderState(data);
+    }
+
+    if (window.ethereum) {
+      window.ethereum.on("accountsChanged", (accounts) => {
+        connectedAddress = accounts[0] ?? null;
+        refreshState();
+      });
+      window.ethereum.on("chainChanged", () => {
+        checkNetwork();
+        refreshState();
+      });
+    }
+
+    // Request MetaMask connection on load and fetch initial pool state
+    connectMetaMask().finally(refreshState);
+  </script>
+</body>
+</html>
