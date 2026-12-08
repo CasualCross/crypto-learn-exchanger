@@ -40,5 +40,7 @@ npx hardhat test
 npx hardhat test --gas-stats
 ```
 ## Testing Frontend
+```bash
 npx hardhat node
 npm run demo
+```
